@@ -1,0 +1,29 @@
+{
+  "name": "neural-escape",
+  "version": "0.1.0",
+  "description": "Neural Escape - browser-based AI survival, escape and multiplayer game.",
+  "type": "module",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "game",
+    "canvas",
+    "multiplayer",
+    "socket.io",
+    "roguelite"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.3"
+  }
+}

@@ -1,0 +1,176 @@
+/**
+ * shared/constants.js
+ * Enumerations shared by client and server. Never put tunable numbers here -
+ * those live in shared/gameConfig.js so balancing is a single-file change.
+ */
+
+export const TILE = {
+  VOID: 0,
+  FLOOR: 1,
+  WALL: 2,
+  DOOR: 3,
+  VENT: 4,
+  HAZARD: 5,
+  EXIT: 6
+};
+
+export const TILE_SOLID = {
+  [TILE.VOID]: true,
+  [TILE.WALL]: true,
+  [TILE.FLOOR]: false,
+  [TILE.DOOR]: false, // solidity of a door comes from the door entity, not the tile
+  [TILE.VENT]: false,
+  [TILE.HAZARD]: false,
+  [TILE.EXIT]: false
+};
+
+export const GAME_STATE = {
+  MENU: 'MENU',
+  LOADING: 'LOADING',
+  LOBBY: 'LOBBY',
+  PLAYING: 'PLAYING',
+  PAUSED: 'PAUSED',
+  GAME_OVER: 'GAME_OVER',
+  VICTORY: 'VICTORY'
+};
+
+export const GAME_MODE = {
+  SINGLE_PLAYER: 'SINGLE_PLAYER',
+  CO_OP: 'CO_OP',
+  PVP: 'PVP',
+  AI_HUNTER: 'AI_HUNTER',
+  TRAINING: 'TRAINING',
+  DAILY_CHALLENGE: 'DAILY_CHALLENGE'
+};
+
+export const DIFFICULTY = {
+  EASY: 'EASY',
+  NORMAL: 'NORMAL',
+  HARD: 'HARD',
+  NIGHTMARE: 'NIGHTMARE'
+};
+
+export const PLAYER_CLASS = {
+  HACKER: 'HACKER',
+  ENGINEER: 'ENGINEER',
+  SCOUT: 'SCOUT',
+  TANK: 'TANK'
+};
+
+export const PLAYER_STATE = {
+  ALIVE: 'ALIVE',
+  DOWNED: 'DOWNED',
+  DEAD: 'DEAD',
+  ESCAPED: 'ESCAPED',
+  SPECTATING: 'SPECTATING'
+};
+
+export const ABILITY = {
+  DASH: 'DASH',
+  EMP: 'EMP',
+  SCAN: 'SCAN',
+  NEURAL_HACK: 'NEURAL_HACK',
+  STEALTH: 'STEALTH',
+  REPAIR: 'REPAIR'
+};
+
+export const ITEM = {
+  ACCESS_CARD: 'ACCESS_CARD',
+  ENERGY_CELL: 'ENERGY_CELL',
+  MED_KIT: 'MED_KIT',
+  EMP_DEVICE: 'EMP_DEVICE',
+  DATA_CHIP: 'DATA_CHIP',
+  KEY_FRAGMENT: 'KEY_FRAGMENT'
+};
+
+export const DOOR_TYPE = {
+  NORMAL: 'NORMAL',
+  LOCKED: 'LOCKED',
+  SECURITY: 'SECURITY',
+  MULTIPLAYER: 'MULTIPLAYER',
+  EMERGENCY: 'EMERGENCY'
+};
+
+export const OBJECT_TYPE = {
+  SPAWN: 'SPAWN',
+  EXIT: 'EXIT',
+  TERMINAL: 'TERMINAL',
+  GENERATOR: 'GENERATOR',
+  LOOT: 'LOOT',
+  SWITCH: 'SWITCH',
+  CAMERA: 'CAMERA',
+  ELEVATOR: 'ELEVATOR',
+  CORE: 'CORE'
+};
+
+export const ENEMY_TYPE = {
+  GUARDIAN: 'GUARDIAN',
+  HUNTER: 'HUNTER',
+  SENTINEL: 'SENTINEL',
+  NEXUS_AGENT: 'NEXUS_AGENT',
+  NEXUS_PRIME: 'NEXUS_PRIME'
+};
+
+export const AI_STATE = {
+  IDLE: 'IDLE',
+  PATROL: 'PATROL',
+  DETECT: 'DETECT',
+  CHASE: 'CHASE',
+  ATTACK: 'ATTACK',
+  SEARCH: 'SEARCH',
+  RETURN: 'RETURN',
+  DISABLED: 'DISABLED'
+};
+
+export const ALERT = {
+  GREEN: 0,
+  YELLOW: 1,
+  ORANGE: 2,
+  RED: 3,
+  BLACKOUT: 4
+};
+
+export const ALERT_NAME = ['GREEN', 'YELLOW', 'ORANGE', 'RED', 'BLACKOUT'];
+
+export const PUZZLE_TYPE = {
+  TERMINAL: 'TERMINAL',
+  POWER: 'POWER',
+  CIRCUIT: 'CIRCUIT',
+  MULTIPLAYER: 'MULTIPLAYER'
+};
+
+export const OBJECTIVE_STATE = {
+  HIDDEN: 'HIDDEN',
+  ACTIVE: 'ACTIVE',
+  COMPLETE: 'COMPLETE',
+  FAILED: 'FAILED'
+};
+
+export const ROOM_STATE = {
+  WAITING: 'WAITING',
+  STARTING: 'STARTING',
+  PLAYING: 'PLAYING',
+  COMPLETED: 'COMPLETED',
+  DISBANDED: 'DISBANDED'
+};
+
+export const FACILITY_EVENT = {
+  POWER_FAILURE: 'POWER_FAILURE',
+  LOCKDOWN: 'LOCKDOWN',
+  ALARM: 'ALARM',
+  REINFORCEMENT: 'REINFORCEMENT',
+  SECURITY_SWEEP: 'SECURITY_SWEEP',
+  EMERGENCY_LIGHTS: 'EMERGENCY_LIGHTS',
+  ELEVATOR_FAILURE: 'ELEVATOR_FAILURE',
+  AI_MESSAGE: 'AI_MESSAGE',
+  COLLAPSE: 'COLLAPSE'
+};
+
+export const LEADERBOARD_BOARD = {
+  FASTEST_ESCAPE: 'FASTEST_ESCAPE',
+  PVP_WINS: 'PVP_WINS',
+  CO_OP: 'CO_OP',
+  AI_HUNTER: 'AI_HUNTER',
+  DAILY_CHALLENGE: 'DAILY_CHALLENGE',
+  OVERALL: 'OVERALL'
+};

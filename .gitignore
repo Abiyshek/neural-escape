@@ -1,0 +1,6 @@
+node_modules/
+npm-debug.log*
+data/*.json
+.DS_Store
+.env
+*.local

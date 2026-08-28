@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEURAL ESCAPE</title>
+  <meta name="description" content="Escape the AI. Outsmart the System. Survive Together.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/hud.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ WORLD ============ -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="hud-vignette"></div>
+
+    <!-- top left: vitals -->
+    <div class="hud-panel hud-vitals">
+      <div id="hud-name" class="vital-name">NE-01</div>
+      <div class="vital">
+        <span class="vital-label">INTEGRITY</span>
+        <div class="bar"><div id="hud-health-fill" class="bar-fill health"></div></div>
+        <span id="hud-health-text" class="vital-text">100/100</span>
+      </div>
+      <div class="vital">
+        <span class="vital-label">STAMINA</span>
+        <div class="bar thin"><div id="hud-stamina-fill" class="bar-fill stamina"></div></div>
+      </div>
+      <div class="vital">
+        <span class="vital-label">ENERGY</span>
+        <div class="bar thin"><div id="hud-energy-fill" class="bar-fill energy"></div></div>
+      </div>
+      <div class="vital-footer">
+        <span id="hud-level">LV 1</span>
+        <div class="bar micro"><div id="hud-xp-fill" class="bar-fill xp"></div></div>
+      </div>
+    </div>
+
+    <!-- top right: objective + alert -->
+    <div class="hud-panel hud-objective">
+      <div class="objective-head">
+        <span class="objective-tag">OBJECTIVE</span>
+        <span id="hud-timer" class="objective-timer">00:00</span>
+      </div>
+      <div id="hud-objective-title" class="objective-title">ESCAPE</div>
+      <div id="hud-objective-progress" class="objective-progress"></div>
+      <div id="hud-objective-list" class="objective-list"></div>
+      <div class="alert-row">
+        <span id="hud-alert" class="alert-badge alert-green">GREEN</span>
+        <div class="bar micro alert-track"><div id="hud-alert-bar" class="bar-fill alertbar"></div></div>
+      </div>
+    </div>
+
+    <!-- right: squad -->
+    <div id="hud-team" class="hud-panel hud-team hidden"></div>
+
+    <!-- PvP: live standings + sabotage rack -->
+    <div id="hud-pvp" class="hud-pvp hidden">
+      <div class="pvp-head">
+        <span class="pvp-tag">ESCAPE RACE</span>
+        <span id="hud-pvp-key" class="pvp-key">KEY 0/3</span>
+      </div>
+      <div id="hud-pvp-standings" class="pvp-standings"></div>
+      <div class="pvp-sabotage-head">SABOTAGE <span class="pvp-cost">1 CELL</span></div>
+      <div id="hud-pvp-sabotage" class="pvp-sabotage"></div>
+    </div>
+
+    <!-- spectating after extraction or elimination -->
+    <div id="hud-spectate" class="hud-spectate hidden">
+      <div class="spectate-title" id="hud-spectate-title">EXTRACTED</div>
+      <div class="spectate-sub" id="hud-spectate-sub">Watching the rest of the race...</div>
+    </div>
+
+    <!-- boss -->
+    <div id="hud-boss" class="hud-boss hidden">
+      <div id="hud-boss-phase" class="boss-phase">PHASE 1/5</div>
+      <div class="bar boss-bar"><div id="hud-boss-fill" class="bar-fill boss"></div></div>
+      <div class="boss-name">NEXUS PRIME</div>
+    </div>
+
+    <div id="hud-collapse" class="hud-collapse hidden">
+      <span class="collapse-label">FACILITY COLLAPSE</span>
+      <span id="hud-collapse-timer" class="collapse-timer">00:00</span>
+    </div>
+
+    <!-- centre: interaction prompt -->
+    <div id="hud-prompt" class="hud-prompt hidden">
+      <span class="prompt-text"></span>
+      <div class="prompt-track hidden"><div id="hud-prompt-bar" class="prompt-fill"></div></div>
+    </div>
+
+    <!-- downed overlay -->
+    <div id="hud-downed" class="hud-downed hidden">
+      <div class="downed-title">SYSTEMS FAILING</div>
+      <div class="downed-sub">Reboot in <span id="hud-downed-timer">25</span>s &mdash; a teammate can revive you</div>
+    </div>
+
+    <!-- bottom left: inventory -->
+    <div id="hud-inventory" class="hud-inventory"></div>
+
+    <!-- bottom right: abilities -->
+    <div id="hud-abilities" class="hud-abilities"></div>
+
+    <!-- nexus voice -->
+    <div id="hud-nexus" class="hud-nexus hidden">
+      <span class="nexus-tag">NEXUS</span>
+      <span id="hud-nexus-text" class="nexus-text"></span>
+    </div>
+
+    <!-- toasts -->
+    <div id="hud-toasts" class="hud-toasts"></div>
+
+    <span id="hud-fps" class="hud-fps"></span>
+    <canvas id="minimap-canvas" class="minimap"></canvas>
+  </div>
+
+  <!-- ============ PUZZLE OVERLAY ============ -->
+  <div id="puzzle-overlay" class="overlay hidden">
+    <div class="puzzle-window">
+      <div class="puzzle-head">
+        <span id="puzzle-title">TERMINAL BREACH</span>
+        <span id="puzzle-timer" class="puzzle-timer"></span>
+      </div>
+      <div id="puzzle-body" class="puzzle-body"></div>
+      <div id="puzzle-message" class="puzzle-message"></div>
+      <div id="puzzle-hint" class="puzzle-hint"></div>
+      <div class="puzzle-foot">ESC to abort &mdash; the facility does not stop while you work</div>
+    </div>
+  </div>
+
+  <!-- ============ SCREENS ============ -->
+  <div id="screens">
+
+    <!-- boot -->
+    <section id="screen-boot" class="screen boot">
+      <div class="boot-inner">
+        <pre class="boot-log" id="boot-log"></pre>
+        <label class="field boot-callsign">
+          <span>IDENTIFY YOURSELF, OPERATIVE</span>
+          <input id="input-callsign-boot" type="text" maxlength="16" spellcheck="false" placeholder="NE-01" autocomplete="off">
+        </label>
+        <button class="btn primary big" id="boot-start">INITIALISE</button>
+      </div>
+    </section>
+
+    <!-- main menu -->
+    <section id="screen-main" class="screen hidden">
+      <div class="menu-layout">
+        <header class="title-block">
+          <h1 class="game-title" data-text="NEURAL ESCAPE">NEURAL&nbsp;ESCAPE</h1>
+          <p class="tagline">Escape the AI. Outsmart the System. Survive Together.</p>
+        </header>
+
+        <nav class="menu-list">
+          <button class="menu-item" data-action="play-campaign">
+            <span class="mi-index">01</span><span class="mi-label">SINGLE PLAYER</span>
+            <span class="mi-sub">Five sectors. One way out.</span>
+          </button>
+          <button class="menu-item" data-nav="screen-multiplayer">
+            <span class="mi-index">02</span><span class="mi-label">MULTIPLAYER</span>
+            <span class="mi-sub">Co-op escape or PvP race.</span>
+          </button>
+          <button class="menu-item" data-action="play-aihunter">
+            <span class="mi-index">03</span><span class="mi-label">AI HUNTER</span>
+            <span class="mi-sub">You versus NEXUS itself.</span>
+          </button>
+          <button class="menu-item" data-action="play-training">
+            <span class="mi-index">04</span><span class="mi-label">TRAINING</span>
+            <span class="mi-sub">Learn the systems safely.</span>
+          </button>
+          <button class="menu-item" data-action="play-daily">
+            <span class="mi-index">05</span><span class="mi-label">DAILY CHALLENGE</span>
+            <span class="mi-sub">Same facility for everyone, today only.</span>
+          </button>
+          <button class="menu-item" data-nav="screen-leaderboard">
+            <span class="mi-index">06</span><span class="mi-label">LEADERBOARD</span>
+            <span class="mi-sub">Records and rankings.</span>
+          </button>
+          <button class="menu-item" data-nav="screen-progression">
+            <span class="mi-index">07</span><span class="mi-label">PROGRESSION</span>
+            <span class="mi-sub">Unlocks and loadout.</span>
+          </button>
+          <button class="menu-item" data-nav="screen-settings">
+            <span class="mi-index">08</span><span class="mi-label">SETTINGS</span>
+            <span class="mi-sub">Audio, display, controls.</span>
+          </button>
+        </nav>
+
+        <aside class="side-panel">
+          <div class="panel-block">
+            <label class="field">
+              <span>CALLSIGN</span>
+              <input id="input-callsign" type="text" maxlength="16" spellcheck="false">
+            </label>
+            <div id="main-profile"></div>
+          </div>
+          <div class="panel-block">
+            <h4>RECORD</h4>
+            <div id="main-stats" class="stat-grid"></div>
+          </div>
+          <div class="panel-block net-status">
+            <span class="dot" id="net-dot"></span>
+            <span id="net-label">CHECKING UPLINK...</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- campaign -->
+    <section id="screen-campaign" class="screen hidden">
+      <div class="screen-inner">
+        <h2 class="screen-title">SELECT SECTOR</h2>
+        <div id="campaign-levels" class="card-grid"></div>
+        <button class="btn ghost" data-nav="back">BACK</button>
+      </div>
+    </section>
+
+    <!-- difficulty -->
+    <section id="screen-difficulty" class="screen hidden">
+      <div class="screen-inner">
+        <h2 class="screen-title">THREAT LEVEL</h2>
+        <div id="difficulty-grid" class="card-grid"></div>
+        <button class="btn ghost" data-nav="back">BACK</button>
+      </div>
+    </section>
+
+    <!-- class select -->
+    <section id="screen-class" class="screen hidden">
+      <div class="screen-inner">
+        <h2 class="screen-title">SELECT CHASSIS</h2>
+        <p id="class-summary" class="screen-sub"></p>
+        <div id="class-grid" class="card-grid class-grid"></div>
+        <div class="row-actions">
+          <button class="btn ghost" data-nav="back">BACK</button>
+          <button class="btn primary big" data-action="confirm-start">DEPLOY</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- daily -->
+    <section id="screen-daily" class="screen hidden">
+      <div class="screen-inner narrow">
+        <h2 class="screen-title">DAILY CHALLENGE</h2>
+        <div id="daily-body"></div>
+        <button class="btn ghost" data-nav="back">BACK</button>
+      </div>
+    </section>
+
+    <!-- multiplayer hub -->
+    <section id="screen-multiplayer" class="screen hidden">
+      <div class="screen-inner narrow">
+        <h2 class="screen-title">MULTIPLAYER</h2>
+        <div class="mp-grid">
+          <div class="mp-card">
+            <h3>CO-OP ESCAPE</h3>
+            <p>2-4 operatives. Shared objectives, revives, doors that need two pairs of hands.</p>
+            <button class="btn primary" data-action="create-coop">CREATE FACILITY</button>
+          </div>
+          <div class="mp-card">
+            <h3>PVP ESCAPE RACE</h3>
+            <p>2-8 operatives. One lift. Sabotage encouraged.</p>
+            <button class="btn primary" data-action="create-pvp">CREATE RACE</button>
+          </div>
+        </div>
+        <div class="join-block">
+          <label class="field">
+            <span>ROOM CODE</span>
+            <input id="input-roomcode" type="text" maxlength="6" spellcheck="false" placeholder="ABC123">
+          </label>
+          <button class="btn" data-action="join-room">JOIN</button>
+        </div>
+        <div id="lobby-error" class="form-error hidden"></div>
+        <button class="btn ghost" data-nav="back">BACK</button>
+      </div>
+    </section>
+
+    <!-- lobby -->
+    <section id="screen-lobby" class="screen hidden">
+      <div class="screen-inner narrow">
+        <h2 class="screen-title">STAGING</h2>
+        <div id="lobby-body"></div>
+      </div>
+    </section>
+
+    <!-- leaderboard -->
+    <section id="screen-leaderboard" class="screen hidden">
+      <div class="screen-inner">
+        <h2 class="screen-title">LEADERBOARD</h2>
+        <div id="leaderboard-body"></div>
+        <button class="btn ghost" data-nav="back">BACK</button>
+      </div>
+    </section>
+
+    <!-- progression -->
+    <section id="screen-progression" class="screen hidden">
+      <div class="screen-inner narrow">
+        <h2 class="screen-title">PROGRESSION</h2>
+        <div id="progression-body"></div>
+        <button class="btn ghost" data-nav="back">BACK</button>
+      </div>
+    </section>
+
+    <!-- settings -->
+    <section id="screen-settings" class="screen hidden">
+      <div class="screen-inner narrow">
+        <h2 class="screen-title">SETTINGS</h2>
+        <div id="settings-body"></div>
+        <button class="btn ghost" data-nav="back">BACK</button>
+      </div>
+    </section>
+
+    <!-- pause -->
+    <section id="screen-pause" class="screen overlay-screen hidden">
+      <div class="pause-window">
+        <h2 class="screen-title">PAUSED</h2>
+        <p class="screen-sub">The facility is holding its breath.</p>
+        <button class="btn primary" data-action="resume">RESUME</button>
+        <button class="btn" data-nav="screen-settings">SETTINGS</button>
+        <button class="btn danger" data-action="quit-match">ABANDON RUN</button>
+      </div>
+    </section>
+
+    <!-- results -->
+    <section id="screen-results" class="screen hidden">
+      <div class="screen-inner narrow">
+        <div id="results-body"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- connection banner -->
+  <div id="connection-banner" class="connection-banner hidden"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
